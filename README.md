@@ -221,6 +221,33 @@ uv run python main.py
   - **Tavily** — search API designed for AI agents, with extracted page content in results.
 - The current DuckDuckGo and Bing integrations require no API keys and have no usage quotas.
 
+## Security Considerations
+
+This server is designed to run **locally** — on your machine or a trusted LAN — as a companion to a local LLM inference server (e.g., llama-server). It does not include authentication by design.
+
+### Why no authentication?
+
+| Factor | Rationale |
+|--------|-----------|
+| **Deployment context** | Binds to localhost or LAN; not intended for public internet exposure |
+| **Client** | Only a trusted local MCP client connects (llama-server, or similar) |
+| **Data sensitivity** | The server is stateless — it queries public search engines and returns results. No user data is stored or processed |
+| **Capabilities** | Read-only tools only (`web_search`, `web_fetch`, `web_fetch_pdf`). No file system access, no shell execution, no data modification |
+| **Rate limiting** | Handled upstream by DuckDuckGo and Bing |
+
+### Recommended deployment practices
+
+- **Local use (recommended):** Bind to `127.0.0.1` or use `--mcp-servers-config` with llama-server (stdio transport — no network exposure at all)
+- **LAN use:** If you need other machines on your network to access it, ensure the network is trusted and firewalled
+- **Public internet (not recommended):** If you ever expose this server publicly, add authentication (API key, reverse proxy with auth, or VPN) — but this use case is out of scope for this project
+
+### When would you add authentication?
+
+- If you deploy on a public server or VPS
+- If you extend the server with write capabilities (file system, databases, APIs that modify state)
+- If you run it in a multi-tenant or shared environment
+- If you add tools that access private or sensitive data
+
 ## References
 
 - [Model Context Protocol (MCP) Specification](https://modelcontextprotocol.io/)
