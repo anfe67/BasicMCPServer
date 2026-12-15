@@ -108,7 +108,7 @@ What llama.cpp's server gives you is the *mechanism* (tool calling + MCP integra
 
 #### Query
 
-Yes, but you're using the tools, right? So you're an agent 
+Yes, but you're using the tools, right? So you're an agent
 
 #### Answer
 
