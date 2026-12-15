@@ -1,16 +1,21 @@
-# BasicMCPServer: Minimal MCP Server
+# BasicMCPServer
+
+A minimal MCP (Model Context Protocol) server that provides web search and web fetching capabilities.
+
+- **Web Search**: Search the web using DuckDuckGo or Bing and retrieve titles, URLs, and snippets.
+- **Web Fetch**: Fetch a webpage and extract its main content as clean Markdown using Trafilatura.
+- **Web Fetch PDF**: Fetch a PDF file from a URL and return its binary content unaltered using httpx.
+
+## How It Works
 
 ```mermaid
 sequenceDiagram
-    participant Client as LLM Inference Client (e.g. llama.cpp)
+    participant Client as LLM Inference Client (e.g. llama-server)
     participant MCP as BasicMCPServer MCP Server (this project)
     participant Web as Web (DuckDuckGo / Bing)
-
     Note over Client, MCP: MCP Protocol (HTTP/JSON-RPC)
-
     Client->>MCP: list_tools()
     MCP-->>Client: returns [web_search, web_fetch, web_fetch_pdf, ...]
-
     Client->>MCP: call_tool("web_search", {query: "something"})
     activate MCP
     MCP->>Web: query search engine
@@ -19,7 +24,6 @@ sequenceDiagram
     deactivate Web
     MCP-->>Client: tool output (search results)
     deactivate MCP
-
     Client->>MCP: call_tool("web_fetch", {url: "https://example.com"})
     activate MCP
     MCP->>Web: fetch content
@@ -28,7 +32,6 @@ sequenceDiagram
     deactivate Web
     MCP-->>Client: tool output (clean Markdown)
     deactivate MCP
-
     Client->>MCP: call_tool("web_fetch_pdf", {url: "https://example.com/doc.pdf"})
     activate MCP
     MCP->>Web: fetch PDF
@@ -37,66 +40,45 @@ sequenceDiagram
     deactivate Web
     MCP-->>Client: tool output (binary PDF)
     deactivate MCP
-
     Note over Client: LLM processes content
 ```
 
-A minimal MCP (Model Context Protocol) server that provides web search and web fetching capabilities.
-
-
-## Features
-
-- **Web Search**: Search the web using DuckDuckGo or Bing and retrieve titles, URLs, and snippets.
-- **Web Fetch**: Fetch a webpage and extract its main content as clean Markdown using Trafilatura.
-- **Web Fetch PDF**: Fetch a PDF file from a URL and return its binary content unaltered using httpx.
-
-
-## Installation
+## Quick Start
 
 Ensure you have Python 3.12+ and `uv` installed.
 
 ```bash
 uv sync
-```
-
-
-## Running the server
-
-```bash
 uv run python main.py
 ```
 
 The server will be available via HTTP at `http://localhost:8000/mcp`. If running in a container, use `http://<host>:8000/mcp`.
 
-
-## Running tests
+## Testing
 
 ```bash
 uv run python -m pytest
 ```
 
-### Integration Tests
-We have integration tests that verify the actual web search and web fetch capabilities:
+Run only unit tests:
 
-- `tests/test_integration.py`
-    - `test_ddgs_direct_integration`: Verifies that the `ddgs` library performs actual web searches.
-    - `test_web_search_ddg_tool_integration`: Verifies the `web_search_ddg` MCP tool correctly integrates with DuckDuckGo.
-    - `test_web_search_bing_tool_integration`: Verifies the `web_search_bing` MCP tool correctly integrates with Bing.
-    - `test_web_fetch_direct`: Verifies that `web_fetch` can successfully fetch and parse a real webpage.
-    - `test_web_fetch_tool_integration`: Verifies the `web_fetch` MCP tool correctly integrates with `trafilatura`.
-    - `test_web_fetch_pdf_direct`: Verifies that `web_fetch_pdf` can successfully fetch a PDF file.
-    - `test_web_fetch_pdf_tool_integration`: Verifies the `web_fetch_pdf` MCP tool correctly integrates with `httpx`.
+```bash
+uv run python -m pytest tests/test_main.py
+```
 
-Run integration tests specifically:
+Run only integration tests:
+
 ```bash
 uv run python -m pytest tests/test_integration.py
 ```
 
-## Test Suite
+Run a specific test:
 
-The project includes a comprehensive test suite organized across three test files:
+```bash
+uv run python -m pytest tests/test_main.py::test_web_fetch_pdf_success
+```
 
-### Test Files Overview
+### Test Suite Overview
 
 | Test File | Purpose | Test Count |
 |-----------|---------|------------|
@@ -104,12 +86,10 @@ The project includes a comprehensive test suite organized across three test file
 | `tests/test_mcp_tools.py` | Tests for MCP tool registration and metadata | 1 |
 | `tests/test_integration.py` | Integration tests with real external services | 7 |
 
-### Detailed Test List
-
-#### tests/test_main.py (Unit Tests)
+### Unit Tests (mocked dependencies)
 
 | Test Name | Description | Mocked Dependency |
-|-----------|-------------|------------------|
+|-----------|-------------|-------------------|
 | `test_web_search_success` | Verifies successful web search with mocked DDGS | DDGS |
 | `test_web_search_empty` | Verifies handling of empty search results | DDGS |
 | `test_web_fetch_success` | Verifies successful webpage content extraction | trafilatura |
@@ -120,13 +100,13 @@ The project includes a comprehensive test suite organized across three test file
 | `test_web_fetch_pdf_timeout_error` | Verifies timeout handling for PDF fetch | httpx.Client |
 | `test_web_fetch_pdf_request_error` | Verifies request error handling for PDF fetch | httpx.Client |
 
-#### tests/test_mcp_tools.py (Registration Tests)
+### MCP Tool Registration Tests
 
 | Test Name | Description |
 |-----------|-------------|
 | `test_mcp_tools_registered` | Verifies all tools are registered with correct names and descriptions |
 
-#### tests/test_integration.py (Integration Tests)
+### Integration Tests (real external services)
 
 | Test Name | Description | External Service |
 |-----------|-------------|------------------|
@@ -138,30 +118,7 @@ The project includes a comprehensive test suite organized across three test file
 | `test_web_fetch_pdf_direct` | Direct web_fetch_pdf function integration test | W3C test PDF |
 | `test_web_fetch_pdf_tool_integration` | MCP tool integration with httpx | W3C test PDF |
 
-### Running Specific Tests
-
-Run all tests:
-```bash
-uv run python -m pytest
-```
-
-Run only unit tests:
-```bash
-uv run python -m pytest tests/test_main.py
-```
-
-Run only integration tests:
-```bash
-uv run python -m pytest tests/test_integration.py
-```
-
-Run a specific test:
-```bash
-uv run python -m pytest tests/test_main.py::test_web_fetch_pdf_success
-```
-
-
-## Project structure
+## Project Structure
 
 - `main.py`: Entry point containing the FastMCP server definition and tools.
 - `pyproject.toml`: Project configuration and dependencies.
@@ -169,37 +126,37 @@ uv run python -m pytest tests/test_main.py::test_web_fetch_pdf_success
 - `embedder/`: Optional directory for embedding functionality.
 - `Dockerfile` & `docker-compose.yml`: Containerization configuration.
 
-
-## Deployment
+## Docker
 
 To run this server in a production environment, build the Docker image and expose port 8000 so that `llama-server` can call the MCP endpoint at `http://<host>:8000/mcp`.
 
-**Build the image**:
-```
+**Build the image:**
+
+```bash
 docker build -t basic-mcp-server .
 ```
 
-**Run the container**:
-```
+**Run the container:**
+
+```bash
 docker run -d --name basic-mcp-server -p 8000:8000 basic-mcp-server
 ```
 
 Alternatively, use `docker-compose`:
-```
+
+```bash
 docker-compose up -d
 ```
 
 The container will listen on `0.0.0.0:8000` and expose the MCP endpoint at `/mcp`. Verify with:
-```
+
+```bash
 curl http://localhost:8000/mcp
 ```
 
 Adjust the host in `main.py` if you need a different binding address.
 
-
 ## Configuration
-
-### Environment Variables
 
 The server uses Pydantic's `BaseSettings` to read configuration from environment variables with the `BASIC_MCP_SERVER_` prefix:
 
@@ -216,7 +173,9 @@ export BASIC_MCP_SERVER_PORT=9000
 uv run python main.py
 ```
 
-### Local (uv)
+## MCP Client Configuration
+
+### Local (direct process)
 
 ```json
 {
@@ -237,16 +196,14 @@ uv run python main.py
 }
 ```
 
-### Docker Compose
-
-When running via Docker Compose, use `type: remote` to connect to the mapped port:
+### Remote (Docker / separate host)
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-       "basic-mcp-server": {
+      "basic-mcp-server": {
         "type": "remote",
         "url": "http://localhost:8000/mcp"
       }
@@ -255,4 +212,22 @@ When running via Docker Compose, use `type: remote` to connect to the mapped por
 }
 ```
 
-**Note**: Google Search is not included by default as it requires a paid API key (Google Custom Search JSON API). To add Google Search, you would need to obtain a Google API key and integrate the Google Custom Search API.
+## Notes
+
+- **Google Search** is not included: the Google Custom Search JSON API is closed to new customers (since August 2026) and will be discontinued on January 1, 2027.
+- **Future integrations under consideration:**
+  - **SearXNG** — self-hosted metasearch engine that aggregates results from Google, Brave, Wikipedia, and 250+ other services. No API key, no quotas, privacy-focused.
+  - **Brave Search** — independent web index with a free tier (~1,000 queries/month).
+  - **Tavily** — search API designed for AI agents, with extracted page content in results.
+- The current DuckDuckGo and Bing integrations require no API keys and have no usage quotas.
+
+## References
+
+- [Model Context Protocol (MCP) Specification](https://modelcontextprotocol.io/)
+- [FastMCP](https://github.com/jlowin/fastmcp) — High-level Python framework for building MCP servers and clients
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) — LLM inference in C/C++, includes `llama-server` with MCP support
+- [ddgs](https://github.com/deedy5/ddgs) — Metasearch library aggregating results from DuckDuckGo, Bing, and other search services
+- [Trafilatura](https://github.com/adbar/trafilatura) — Python package for web text extraction and Markdown conversion
+- [SearXNG](https://github.com/searxng/searxng) — Free, self-hosted metasearch engine aggregating 250+ search services
+- [Brave Search API](https://brave.com/search/api/) — Independent web index with 40B+ pages
+- [Tavily](https://www.tavily.com/) — Real-time search engine built for AI agents
