@@ -130,6 +130,22 @@ uv run python -m pytest tests/test_main.py::test_web_fetch_pdf_success
 
 To run this server in a production environment, build the Docker image and expose port 8000 so that `llama-server` can call the MCP endpoint at `http://<host>:8000/mcp`.
 
+**Note — plugin-based Docker:** On newer Docker installs the `docker` CLI is modular, and image builds and Compose are provided by plugins rather than the core CLI. If `docker build` or `docker compose` are not found, install the two required plugins first:
+
+- `docker-buildx-plugin` — provides `docker buildx`, which is needed for `docker build`
+- `docker-compose-plugin` — provides `docker compose`
+
+Note: the older Compose (v1) uses the hyphenated `docker-compose` command, while the current plugin-based Compose (v2) uses `docker compose` (with a space). The `docker build` command stays the same.
+
+For example, on Debian/Ubuntu using Docker's official package repository:
+
+```bash
+sudo apt-get update
+sudo apt-get install docker-buildx-plugin docker-compose-plugin
+```
+
+Package names may vary slightly by distribution and repository. Docker Desktop bundles both plugins, so this step only applies to standalone Docker Engine installs.
+
 **Build the image:**
 
 ```bash
@@ -142,10 +158,10 @@ docker build -t basic-mcp-server .
 docker run -d --name basic-mcp-server -p 8000:8000 basic-mcp-server
 ```
 
-Alternatively, use `docker-compose`:
+Alternatively, use Docker Compose:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 The container will listen on `0.0.0.0:8000` and expose the MCP endpoint at `/mcp`. Verify with:
