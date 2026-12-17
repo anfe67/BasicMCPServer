@@ -173,6 +173,107 @@ export BASIC_MCP_SERVER_PORT=9000
 uv run python main.py
 ```
 
+## Prompt Templates
+
+Prompt templates are pre-built message sequences that clients can invoke instead of crafting prompts from scratch. They leverage the server's search and fetch tools to provide structured workflows.
+
+### Default Behavior
+
+Prompt templates are **enabled by default**. The server loads three predefined prompts from `default_prompts.json` automatically.
+
+To disable all prompts:
+
+```bash
+export PROMPTS_ENABLED=false
+```
+
+### Predefined Prompts
+
+When enabled without custom templates, the server registers these three predefined prompts:
+
+| Prompt | Description |
+|--------|-------------|
+| `find_studio_rentals` | Searches for studio apartment listings within 15 min commute and under 100 EUR/month. **Parameters:** `city` (default: Heidelberg), `nation` (default: Germany), `transport_types` (default: ["S-Bahn", "U-Bahn", "tram"]). Clients can customize city, country, and transport type. |
+| `rank_programming_languages` | Researches the most popular programming language by combining data from TIOBE, PYPL, GitHub Octoverse, RedMonk, and Stack Overflow into a weighted ranking table with methodology. |
+| `find_freelance_jobs` | Searches for recent freelance/remote jobs in Europe matching a user's CV. **Requires a CV to be provided** -- refuses to search otherwise. |
+
+### Parameterized Prompts
+
+Prompts can include an `arguments` field to create interactive prompts with fillable parameters. MCP clients will present these as input fields or dropdowns.
+
+Example (from `default_prompts.json`):
+
+```json
+{
+  "name": "find_studio_rentals",
+  "description": "Find recent studio apartment listings...",
+  "arguments": {
+    "city": {
+      "type": "string",
+      "description": "City name for the apartment search",
+      "default": "Heidelberg"
+    },
+    "transport_types": {
+      "type": "array",
+      "description": "Public transport types to search near",
+      "default": ["S-Bahn", "U-Bahn", "tram"],
+      "options": ["S-Bahn", "U-Bahn", "tram", "bus", "metro", "subway"]
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "Search for apartments in {city} near {transport_types}..."
+    },
+    {
+      "role": "user",
+      "content": "Find apartments in {city} near {transport_types}."
+    }
+  ]
+}
+```
+
+Arguments are replaced in message content using `{name}` placeholders. Supported types: `string`, `integer`, `number`, `boolean`, `array`.
+
+### Custom Templates
+
+Replace the predefined prompts by providing your own templates as a JSON array:
+
+```bash
+export PROMPTS_TEMPLATES_JSON='[{"name":"my_prompt","description":"My custom prompt","messages":[{"role":"system","content":"You are helpful."},{"role":"user","content":"Hello"}]}]'
+```
+
+Custom templates completely replace the defaults from `default_prompts.json`.
+
+Each template requires:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | string | Yes | Unique identifier for the prompt |
+| `description` | string | Yes | Human-readable description shown to clients |
+| `messages` | array | Yes | List of message objects |
+
+Each message object requires:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `role` | string | One of: `system`, `user`, `assistant` |
+| `content` | string | The message text |
+
+Templates can include placeholders (e.g., `{cv}`) that clients fill in before invocation.
+
+### Configuration Reference
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PROMPTS_ENABLED` | `true` | Enable/disable prompt templates |
+| `PROMPTS_TEMPLATES_JSON` | (use `default_prompts.json`) | JSON array of custom prompt templates, replaces defaults |
+
+```bash
+export BASIC_MCP_SERVER_PORT=9000
+uv run python main.py
+```
+
 ## MCP Client Configuration
 
 ### Local (direct process)

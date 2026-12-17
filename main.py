@@ -10,6 +10,7 @@ from loguru import logger
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 
+from prompts import register_prompts
 from server_settings import ServerSettings
 
 logger.remove()
@@ -26,6 +27,8 @@ logger.info(
 )
 
 mcp = FastMCP(settings.SERVER_NAME)
+
+register_prompts(mcp, settings.prompts)
 
 # Configure CORS middleware for browser-based clients
 middleware = [

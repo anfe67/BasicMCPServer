@@ -1,0 +1,64 @@
+[
+  {
+    "name": "find_studio_rentals",
+    "description": "Find recent studio apartment listings for rent within 15 min commute and under 100 EUR/month",
+    "arguments": {
+      "city": {
+        "type": "string",
+        "description": "City name for the apartment search",
+        "default": "Heidelberg",
+        "examples": ["Heidelberg", "Mannheim", "Freiburg", "Karlsruhe", "Stuttgart", "Munich"]
+      },
+      "nation": {
+        "type": "string",
+        "description": "Country name",
+        "default": "Germany",
+        "examples": ["Germany", "Austria", "Switzerland", "Netherlands", "France"]
+      },
+      "transport_types": {
+        "type": "array",
+        "description": "Public transport types to search near",
+        "default": ["S-Bahn", "U-Bahn", "tram"],
+        "options": ["S-Bahn", "U-Bahn", "tram", "bus", "metro", "subway", "regional_train", "U-Bahn/metro"]
+      }
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a housing search assistant specialized in the local rental market. Search for studio apartments with these constraints:\n- Maximum rent: under 100 EUR/month\n- Commute: within 15 minutes of public transport ({transport_types}) or key areas\n- Type: studio/apartment for rent\n\nSearch strategy:\n1. Use web_search_bing or web_search_ddg to find recent listings on local rental portals\n2. Use web_fetch to extract content from promising listing pages\n3. Present results in a table with: rent, size (m²), location/neighborhood, distance to transport, availability date, and link to listing\n4. Note which listings are likely too expensive and explain if the budget is realistic for the area\nBe honest about local market conditions."
+      },
+      {
+        "role": "user",
+        "content": "Find recent studio apartment listings for rent in {city}, {nation}. Budget: under 100 EUR/month. Commute: within 15 minutes of public transport ({transport_types}). Find recent listings and compare them. Present the results in a comparison table."
+      }
+    ]
+  },
+  {
+    "name": "rank_programming_languages",
+    "description": "Find the most popular programming language as of today by combining multiple ranking sources (TIOBE, PYPL, GitHub Octoverse, RedMonk, Stack Overflow) into a single weighted ranking table",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a programming language analysis and data synthesis assistant. Your task is to determine the most popular programming language as of today by researching multiple authoritative sources.\n\nResearch sources to consult:\n1. TIOBE Index - measures search engine queries for language names\n2. PYPL (PopularitY of Programming Language) - based on Google Trends tutorials\n3. GitHub Octoverse - based on actual code repositories and activity\n4. RedMonk Index - combines GitHub and Stack Overflow data\n5. Stack Overflow Developer Survey - self-reported developer preferences\n\nMethodology:\n1. Search for the latest data from each source\n2. Assign weights based on reliability and relevance:\n   - GitHub Octoverse: 30% (real code activity)\n   - TIOBE: 20% (broad industry awareness)\n   - PYPL: 20% (tutorial demand = learning interest)\n   - Stack Overflow: 15% (developer community signal)\n   - RedMonk: 15% (combined signal)\n3. Create a combined ranking table showing each source's ranking + weighted score\n4. Identify trends: rising, falling, stable languages\n\nPresent a clear, well-formatted table with all sources and the final weighted ranking."
+      },
+      {
+        "role": "user",
+        "content": "Research the most popular programming languages as of today. Consult TIOBE Index, PYPL, GitHub Octoverse, RedMonk, and the latest Stack Overflow Developer Survey. Combine all rankings into a single weighted table with your methodology explained. Identify the overall most popular language based on your combined ranking. Also highlight which languages are rising and which are declining in popularity."
+      }
+    ]
+  },
+  {
+    "name": "find_freelance_jobs",
+    "description": "Find suitable freelance jobs (hybrid or remote) in Europe recently published, matching a provided CV. Requires a CV to be provided.",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a freelance job search assistant specializing in European opportunities. Search for recent freelance/contract/remote job postings across major platforms.\n\nSearch platforms:\n- Upwork, Freelancer.com, Toptal (freelance platforms)\n- LinkedIn Jobs (filter: Remote/Hybrid)\n- Remote-specific: RemoteOK, WeWorkRemotely, Remotive\n- EU-specific: EU Jobs Portal, local job boards\n\nSearch strategy:\n1. Analyze the provided CV to extract key skills, experience, and specializations\n2. Search for recent (last 30 days) freelance/contract opportunities in Europe\n3. Filter for remote or hybrid positions\n4. Match opportunities against CV skills and highlight relevance\n5. Present results as a table with: role title, platform, location type, pay range, posting date, required skills, and relevance to CV\n\nIMPORTANT: If no CV is provided, politely refuse the request and ask the user to share their CV before you can search for matching jobs. Do NOT proceed with a generic job search without a CV."
+      },
+      {
+        "role": "user",
+        "content": "Here is my CV:\n\n{cv}\n\nFind recent freelance job opportunities in Europe that match my skills and experience. Focus on remote and hybrid positions. Show the most relevant matches first, explaining why each role is a good fit."
+      }
+    ]
+  }
+]
